@@ -15,7 +15,7 @@
 
 Name:            cifs-utils
 Version:         7.1
-Release:         %autorelease -e 1
+Release:         2.2%{?dist}
 Summary:         Utilities for mounting and managing CIFS mounts
 
 License:         GPLv3
@@ -41,6 +41,10 @@ Patch1: cifs.upcall-remove-getpwuid-dependency.patch
 Patch2: cifs.upcall-fix-compiler-warning-with-Wvla.patch
 # CVE-2026-12505 (Rocky 8.10 backport): https://git.rockylinux.org/staging/rpms/cifs-utils/-/raw/r8/SOURCES/cifs.upcall-fix-regression-with-krb5-creduid.patch
 Patch3: cifs.upcall-fix-regression-with-krb5-creduid.patch
+# CVE-2026-104715 - verbatim from Rocky Linux: https://git.rockylinux.org/staging/rpms/cifs-utils/-/raw/71f901d5c3e61d9c3cf0a98e9c55ec0c204d1989/SOURCES/mount.cifs-reject-option-delimiters-in-username-and-.patch
+Patch4: cifs-utils-7.1-CVE-2026-104715.patch
+# CVE-2026-104715 part 2/2 - verbatim from Rocky Linux: https://git.rockylinux.org/staging/rpms/cifs-utils/-/raw/71f901d5c3e61d9c3cf0a98e9c55ec0c204d1989/SOURCES/mount.cifs-validate-username-derived-from-the-passwd.patch
+Patch5: cifs-utils-7.1-CVE-2026-104715-2.patch
 
 %description
 The SMB/CIFS protocol is a standard file sharing protocol widely deployed
@@ -147,6 +151,9 @@ about CIFS mount.
 %{_mandir}/man1/smbinfo.*
 
 %changelog
+* Thu Nov 26 2026 pmp <packager@ciq.com> - 7.1-2.2
+- Fix CVE-2026-104715
+
 * Mon Jul 20 2026 Andrew Jorgensen <ajorgens@ciq.com> - 7.1-2.1
 - Fix CVE-2026-12505 (cifs.upcall local privilege escalation)
 - Backport upstream fix (Rocky 8.10, RHEL-185759): remove getpwuid()
