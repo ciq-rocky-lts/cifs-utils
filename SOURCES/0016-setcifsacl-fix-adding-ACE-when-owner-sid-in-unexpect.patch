@@ -1,0 +1,63 @@
+From 5053ec60ea609bbb5499e8359681fe998c3d4d68 Mon Sep 17 00:00:00 2001
+From: Steve French <stfrench@microsoft.com>
+Date: Fri, 1 Mar 2019 23:11:25 -0600
+Subject: [PATCH 16/36] setcifsacl: fix adding ACE when owner sid in unexpected
+ location
+
+If owner information is after the ACEs instead of before (e.g. Azure servers) in the ACL query
+then we would get "invalid argument" returned on setcifsacl -a (adding an ACE).
+
+This fixes that.
+
+Signed-off-by: Steve French <stfrench@microsoft.com>
+(cherry picked from commit 0feb1a80f3777f4c244b46958aa9f730de9e18b6)
+Signed-off-by: Sachin Prabhu <sprabhu@redhat.com>
+---
+ setcifsacl.c | 29 ++++++++++++++++++++++++-----
+ 1 file changed, 24 insertions(+), 5 deletions(-)
+
+diff --git a/setcifsacl.c b/setcifsacl.c
+index ba34403..1b98c37 100644
+--- a/setcifsacl.c
++++ b/setcifsacl.c
+@@ -106,13 +106,32 @@ copy_sec_desc(const struct cifs_ntsd *pntsd, struct cifs_ntsd *pnntsd,
+ 
+ 	/* copy owner sid */
+ 	owner_sid_ptr = (struct cifs_sid *)((char *)pntsd + osidsoffset);
+-	nowner_sid_ptr = (struct cifs_sid *)((char *)pnntsd + osidsoffset);
+-	size = copy_cifs_sid(nowner_sid_ptr, owner_sid_ptr);
+-	bufsize += size;
++	group_sid_ptr = (struct cifs_sid *)((char *)pntsd + gsidsoffset);
++	/*
++	 * some servers like Azure return the owner and group SIDs at end rather
++	 * than at the beginning of the ACL so don't want to overwrite the last ACEs
++         */
++	if (dacloffset <= osidsoffset) {
++		/* owners placed at end of ACL */
++		nowner_sid_ptr = (struct cifs_sid *)((char *)pnntsd + dacloffset + size);
++		pnntsd->osidoffset = dacloffset + size;
++		size = copy_cifs_sid(nowner_sid_ptr, owner_sid_ptr);
++		bufsize += size;
++		/* put group SID after owner SID */
++		ngroup_sid_ptr = (struct cifs_sid *)((char *)nowner_sid_ptr + size);
++		pnntsd->gsidoffset = pnntsd->osidoffset + size;
++	} else {
++		/*
++		 * Most servers put the owner information at the beginning,
++		 * before the ACL
++		 */
++		nowner_sid_ptr = (struct cifs_sid *)((char *)pnntsd + osidsoffset);
++		size = copy_cifs_sid(nowner_sid_ptr, owner_sid_ptr);
++		bufsize += size;
++		ngroup_sid_ptr = (struct cifs_sid *)((char *)pnntsd + gsidsoffset);
++	}
+ 
+ 	/* copy group sid */
+-	group_sid_ptr = (struct cifs_sid *)((char *)pntsd + gsidsoffset);
+-	ngroup_sid_ptr = (struct cifs_sid *)((char *)pnntsd + gsidsoffset);
+ 	size = copy_cifs_sid(ngroup_sid_ptr, group_sid_ptr);
+ 	bufsize += size;
+ 
+-- 
+1.8.3.1
+

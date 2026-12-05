@@ -1,0 +1,59 @@
+From 06e346ae936dadf46f5a8bd8ad2502bad21f9007 Mon Sep 17 00:00:00 2001
+From: Pavel Shilovsky <pshilov@microsoft.com>
+Date: Fri, 5 Apr 2019 09:40:29 -0700
+Subject: [PATCH 23/36] Fix authors and maintainers
+
+Signed-off-by: Pavel Shilovsky <pshilov@microsoft.com>
+(cherry picked from commit 204c6b6965e6395eb9c546993116e0d650c952b8)
+Signed-off-by: Sachin Prabhu <sprabhu@redhat.com>
+---
+ AUTHORS        | 3 ++-
+ README         | 2 +-
+ mount.cifs.rst | 6 +++---
+ 3 files changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/AUTHORS b/AUTHORS
+index 081c2fe..e03f097 100644
+--- a/AUTHORS
++++ b/AUTHORS
+@@ -3,8 +3,9 @@ Steve French <smfrench@gmail.com>
+ Igor Mammedov <niallain@gmail.com>
+ Shirish Pargaonkar <shirishpargaonkar@gmail.com>
+ Suresh Jayaraman <sjayaraman@suse.de>
+-Pavel Shilovsky <piastry@etersoft.ru>
++Pavel Shilovsky <pshilovsky@samba.org>
+ Igor Druzhinin <jaxbrigs@gmail.com>
+ Scott Lovenberg <scott.lovenberg@gmail.com>
++Aurelien Aptel <aaptel@suse.com>
+ 
+ ...and others.
+diff --git a/README b/README
+index 3e311a5..76e864f 100644
+--- a/README
++++ b/README
+@@ -8,7 +8,7 @@ separate package.
+     Home page: http://wiki.samba.org/index.php/LinuxCIFS_utils
+     Mailing list: linux-cifs@vger.kernel.org
+     Git Repository: git://git.samba.org/cifs-utils.git
+-    Maintainer: Jeffrey Layton <jlayton@samba.org>
++    Maintainer: Pavel Shilovsky <pshilovsky@samba.org>
+ 
+ 1. COMPILING
+ 
+diff --git a/mount.cifs.rst b/mount.cifs.rst
+index 02016e0..ee5086c 100644
+--- a/mount.cifs.rst
++++ b/mount.cifs.rst
+@@ -955,6 +955,6 @@ AUTHOR
+ 
+ Steve French
+ 
+-The maintainer of the Linux cifs vfs and the userspace tool mount.cifs
+-is Steve French. The Linux CIFS Mailing list is the preferred place to
+-ask questions regarding these programs.
++The maintainer of the Linux cifs vfs is Steve French. The maintainer of the
++cifs-utils suite of user space tools is Pavel Shilovsky. The Linux CIFS Mailing
++list is the preferred place to ask questions regarding these programs.
+-- 
+1.8.3.1
+
